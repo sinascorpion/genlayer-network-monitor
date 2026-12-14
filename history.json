@@ -1,0 +1,1 @@
+{"version":1,"intervalMinutes":15,"retentionDays":90,"samples":[{"at":"2026-12-14T18:06:56.265Z","ok":true,"height":1042486,"latencyMs":753,"throughput":1.8636363636363635,"blockAgeSec":2}]}
