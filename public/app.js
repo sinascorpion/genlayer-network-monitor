@@ -33,7 +33,7 @@ async function refreshValidators() {
 }
 async function refreshHistory() {
   try {
-    const response = await fetch('/api/history', {cache:'no-store'}); if (!response.ok) throw new Error();
+    const response = await fetch(`/api/history?days=${$('history-range').value}`, {cache:'no-store'}); if (!response.ok) throw new Error();
     const data = await response.json();
     $('availability').textContent = data.availability == null ? '—' : `${data.availability.toFixed(1)}%`;
     $('coverage').textContent = `${data.coverage.toFixed(1)}%`;
@@ -44,4 +44,5 @@ async function refreshHistory() {
     $('history-chart').replaceChildren(...points.map(p => {const col=document.createElement('div');col.className='column'; col.title=`${new Date(p.at).toLocaleString()} · ${p.throughput.toFixed(3)} TPS · ${p.latencyMs} ms`;const bar=document.createElement('div');bar.className='bar';bar.style.height=`${Math.max(3, p.throughput/max*100)}%`;col.append(bar);return col;}));
   } catch { $('history-status').textContent='History is unavailable.'; }
 }
+$('history-range').addEventListener('change', refreshHistory);
 refresh(); refreshValidators(); refreshHistory(); setInterval(refresh, 15000); setInterval(refreshValidators, 60000); setInterval(refreshHistory, 60000);
