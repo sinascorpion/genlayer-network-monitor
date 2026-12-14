@@ -1,3 +1,4 @@
+import { createAvatar } from './logo.js';
 const $ = id => document.getElementById(id);
 const address = new URLSearchParams(location.search).get('address');
 const valid = /^0x[0-9a-f]{40}$/i.test(address || '');
@@ -9,7 +10,7 @@ async function loadValidator() {
   const response = await fetch(`/api/validator?address=${encodeURIComponent(address)}`, {cache:'no-store'});
   if (response.status === 404) { fail('Validator not found in the Clarke registry.'); return; }
   if (!response.ok) throw new Error();
-  const v=await response.json(); $('error').hidden=true; $('name').textContent=v.info?.moniker || v.moniker || 'Validator'; $('address').textContent=v.address; $('wallet').textContent=v.address;
+  const v=await response.json(); $('error').hidden=true; $('name').textContent=v.info?.moniker || v.moniker || 'Validator'; $('validator-avatar').replaceChildren(createAvatar(v.info?.logoUri || v.logoUri, v.info?.moniker || v.moniker || v.address, true)); $('address').textContent=v.address; $('wallet').textContent=v.address;
   $('explorer').href=`https://scan.testnet-chain.genlayer.com/address/${encodeURIComponent(v.address)}`; $('explorer').hidden=false;
   const labels=[v.active?'Active':'Not active',v.quarantined?'Quarantined':'',v.ban?(v.ban.permanent?'Permanently banned':`Banned until epoch ${v.ban.untilEpoch}`):''].filter(Boolean);
   $('validator-status').textContent=v.active?'Active':'Not active'; $('status-detail').textContent=labels.join(' · '); $('status').textContent=labels.join(' · '); $('status').className=v.active&&!v.ban&&!v.quarantined?'status live':'status';

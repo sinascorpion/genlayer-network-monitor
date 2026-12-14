@@ -11,7 +11,7 @@ const abi = parseAbi(['function getIdentity() view returns ((string moniker,stri
 const addresses = await staking.getJoinedValidators();
 const identities = {};
 for (const address of addresses) {
-  try { const result = await publicClient.readContract({address, abi, functionName:'getIdentity'}); identities[address.toLowerCase()] = { moniker: result.moniker, updatedAt:new Date().toISOString() }; }
+  try { const result = await publicClient.readContract({address, abi, functionName:'getIdentity'}); identities[address.toLowerCase()] = { moniker: result.moniker, logoUri: result.logoUri, updatedAt:new Date().toISOString() }; }
   catch { if (previous[address.toLowerCase()]) identities[address.toLowerCase()] = previous[address.toLowerCase()]; }
   await new Promise(resolve => setTimeout(resolve,250));
 }

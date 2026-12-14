@@ -9,7 +9,7 @@ export async function collectValidator(address, client = createClient({ chain: t
   const validator = set.validators.find(item => item.address.toLowerCase() === address.toLowerCase());
   if (!validator) return null;
   let info = null;
-  if (detail) info = { moniker: detail.identity?.moniker || validator.moniker, owner: detail.owner, operator: detail.operator, selfStake: detail.vStake, delegatedStake: detail.dStake, currentEpoch: String(detail.currentEpoch), belowMin: detail.belowMin };
+  if (detail) info = { moniker: detail.identity?.moniker || validator.moniker, logoUri: detail.identity?.logoUri || validator.logoUri || '', owner: detail.owner, operator: detail.operator, selfStake: detail.vStake, delegatedStake: detail.dStake, currentEpoch: String(detail.currentEpoch), belowMin: detail.belowMin };
   return { ...validator, info, updatedAt: set.updatedAt, network: 'clarke' };
 }
 export default async function handler(req, res) {

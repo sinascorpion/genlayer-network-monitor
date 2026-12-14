@@ -1,3 +1,4 @@
+import { createAvatar } from './logo.js';
 const $ = id => document.getElementById(id);
 async function refresh() {
   try {
@@ -19,7 +20,7 @@ function renderValidators() {
   const query = $('validator-search').value.trim().toLowerCase();
   const visible = validatorData.filter(v => [v.moniker, v.address, v.active ? 'active' : 'not active', v.quarantined ? 'quarantined' : '', v.ban ? 'banned' : ''].join(' ').toLowerCase().includes(query));
   $('search-empty').hidden = visible.length > 0 || !query;
-  $('validators').replaceChildren(...visible.map(v => { const row=document.createElement('li'); const a=document.createElement('a'); a.href=`/validator.html?address=${encodeURIComponent(v.address)}`; a.textContent=v.moniker ? `${v.moniker} · ${v.address}` : v.address; const badge=document.createElement('span'); badge.className='badge'; badge.textContent=[v.active ? 'Active' : 'Not active',v.quarantined ? 'Quarantined' : '',v.ban ? (v.ban.permanent ? 'Permanently banned' : `Banned until epoch ${v.ban.untilEpoch}`) : ''].filter(Boolean).join(' · '); row.append(a,badge); return row; }));
+  $('validators').replaceChildren(...visible.map(v => { const row=document.createElement('li'); const a=document.createElement('a'); a.href=`/validator.html?address=${encodeURIComponent(v.address)}`; a.className='validator-link'; const label=document.createElement('span'); label.textContent=v.moniker ? `${v.moniker} · ${v.address}` : v.address; a.append(createAvatar(v.logoUri,v.moniker || v.address),label); const badge=document.createElement('span'); badge.className='badge'; badge.textContent=[v.active ? 'Active' : 'Not active',v.quarantined ? 'Quarantined' : '',v.ban ? (v.ban.permanent ? 'Permanently banned' : `Banned until epoch ${v.ban.untilEpoch}`) : ''].filter(Boolean).join(' · '); row.append(a,badge); return row; }));
 }
 $('validator-search').addEventListener('input', renderValidators);
 async function refreshValidators() {
