@@ -1,11 +1,11 @@
 import { createClient } from 'genlayer-js';
 import { testnetClarke } from 'genlayer-js/chains';
 
-const identityUrl = 'https://raw.githubusercontent.com/sinascorpion/genlayer-network-monitor/monitor-data/identities.json?logo=1';
+const identityUrl = 'https://raw.githubusercontent.com/sinascorpion/genlayer-network-monitor/monitor-data/identities.json';
 export async function collectValidators(client = createClient({ chain: testnetClarke }), fetcher = fetch) {
   const [active, joined, quarantined, banned] = await Promise.all([client.getActiveValidators(), client.getJoinedValidators(), client.getQuarantinedValidators(), client.getBannedValidators()]);
   let identities = {};
-  try { const response = await fetcher(identityUrl, {signal: AbortSignal.timeout(6000)}); if (response.ok) { const data = await response.json(); if (data.network === 'clarke') identities = data.identities || {}; } } catch { /* Status remains available when identity cache is unavailable. */ }
+  try { const response = await fetcher(`${identityUrl}?v=${Math.floor(Date.now() / 60000)}`, {signal: AbortSignal.timeout(6000)}); if (response.ok) { const data = await response.json(); if (data.network === 'clarke') identities = data.identities || {}; } } catch { /* Status remains available when identity cache is unavailable. */ }
   const key = value => value.toLowerCase();
   const activeSet = new Set(active.map(key));
   const quarantineSet = new Set(quarantined.map(key));
@@ -18,5 +18,6 @@ export default async function handler(req, res) {
   try { res.status(200).json(await collectValidators()); }
   catch { res.status(503).json({ error: 'Validator data unavailable.' }); }
 }
+
 
 
