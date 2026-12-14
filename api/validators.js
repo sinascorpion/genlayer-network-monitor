@@ -1,7 +1,7 @@
 import { createClient } from 'genlayer-js';
 import { testnetClarke } from 'genlayer-js/chains';
 
-const identityUrl = 'https://raw.githubusercontent.com/sinascorpion/genlayer-network-monitor/monitor-data/identities.json';
+const identityUrl = 'https://raw.githubusercontent.com/sinascorpion/genlayer-network-monitor/monitor-data/identities.json?logo=1';
 export async function collectValidators(client = createClient({ chain: testnetClarke }), fetcher = fetch) {
   const [active, joined, quarantined, banned] = await Promise.all([client.getActiveValidators(), client.getJoinedValidators(), client.getQuarantinedValidators(), client.getBannedValidators()]);
   let identities = {};
@@ -18,4 +18,5 @@ export default async function handler(req, res) {
   try { res.status(200).json(await collectValidators()); }
   catch { res.status(503).json({ error: 'Validator data unavailable.' }); }
 }
+
 
