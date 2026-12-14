@@ -24,11 +24,12 @@ jobs:
           ref: monitor-data
           path: monitor-data
       - run: node scripts/observe.js
+      - run: node scripts/identities.js
       - name: Save observation
         working-directory: monitor-data
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add history.json
+          git add history.json identities.json
           git diff --cached --quiet || git commit -m 'Record network observation'
           git push origin HEAD:monitor-data

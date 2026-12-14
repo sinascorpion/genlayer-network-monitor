@@ -17,9 +17,9 @@ async function refresh() {
 let validatorData = [];
 function renderValidators() {
   const query = $('validator-search').value.trim().toLowerCase();
-  const visible = validatorData.filter(v => [v.address, v.active ? 'active' : 'not active', v.quarantined ? 'quarantined' : '', v.ban ? 'banned' : ''].join(' ').toLowerCase().includes(query));
+  const visible = validatorData.filter(v => [v.moniker, v.address, v.active ? 'active' : 'not active', v.quarantined ? 'quarantined' : '', v.ban ? 'banned' : ''].join(' ').toLowerCase().includes(query));
   $('search-empty').hidden = visible.length > 0 || !query;
-  $('validators').replaceChildren(...visible.map(v => { const row=document.createElement('li'); const a=document.createElement('a'); a.href=`https://scan.bradbury.genlayer.com/address/${v.address}`; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=v.address; const badge=document.createElement('span'); badge.className='badge'; badge.textContent=[v.active ? 'Active' : 'Not active',v.quarantined ? 'Quarantined' : '',v.ban ? (v.ban.permanent ? 'Permanently banned' : `Banned until epoch ${v.ban.untilEpoch}`) : ''].filter(Boolean).join(' · '); row.append(a,badge); return row; }));
+  $('validators').replaceChildren(...visible.map(v => { const row=document.createElement('li'); const a=document.createElement('a'); a.href=`https://scan.testnet-chain.genlayer.com/address/${v.address}`; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=v.moniker ? `${v.moniker} · ${v.address}` : v.address; const badge=document.createElement('span'); badge.className='badge'; badge.textContent=[v.active ? 'Active' : 'Not active',v.quarantined ? 'Quarantined' : '',v.ban ? (v.ban.permanent ? 'Permanently banned' : `Banned until epoch ${v.ban.untilEpoch}`) : ''].filter(Boolean).join(' · '); row.append(a,badge); return row; }));
 }
 $('validator-search').addEventListener('input', renderValidators);
 async function refreshValidators() {
