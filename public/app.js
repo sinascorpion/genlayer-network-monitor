@@ -14,13 +14,34 @@ async function refresh() {
     $('chart').replaceChildren(...data.points.map(p => { const column = document.createElement('div'); column.className='column'; column.title=`Block ${p.number}: ${p.transactions} transactions`; const bar=document.createElement('div'); bar.className='bar'; bar.style.height=`${Math.max(3, p.transactions/max*100)}%`; column.append(bar); return column; }));
   } catch { $('status').textContent = '● Data unavailable'; $('status').className = 'status error'; $('updated').textContent = 'Last refresh failed'; }
 }
+let validatorData = [];
+function renderValidators() {
+  const query = $('validator-search').value.trim().toLowerCase();
+  const visible = validatorData.filter(v => [v.address, v.active ? 'active' : 'not active', v.quarantined ? 'quarantined' : '', v.ban ? 'banned' : ''].join(' ').toLowerCase().includes(query));
+  $('search-empty').hidden = visible.length > 0 || !query;
+  $('validators').replaceChildren(...visible.map(v => { const row=document.createElement('li'); const a=document.createElement('a'); a.href=`https://scan.bradbury.genlayer.com/address/${v.address}`; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=v.address; const badge=document.createElement('span'); badge.className='badge'; badge.textContent=[v.active ? 'Active' : 'Not active',v.quarantined ? 'Quarantined' : '',v.ban ? (v.ban.permanent ? 'Permanently banned' : `Banned until epoch ${v.ban.untilEpoch}`) : ''].filter(Boolean).join(' · '); row.append(a,badge); return row; }));
+}
+$('validator-search').addEventListener('input', renderValidators);
 async function refreshValidators() {
   try {
     const response = await fetch('/api/validators', { cache: 'no-store' });
     if (!response.ok) throw new Error('unavailable');
     const data = await response.json();
     $('validator-summary').textContent = `${data.active} active · ${data.quarantined} quarantined · ${data.banned} banned · ${data.joined} joined`;
-    $('validators').replaceChildren(...data.validators.map(v => { const row=document.createElement('li'); const a=document.createElement('a'); a.href=`https://scan.bradbury.genlayer.com/address/${v.address}`; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=v.address; const badge=document.createElement('span'); badge.className='badge'; badge.textContent=[v.active ? 'Active' : 'Not active',v.quarantined ? 'Quarantined' : '',v.ban ? (v.ban.permanent ? 'Permanently banned' : `Banned until epoch ${v.ban.untilEpoch}`) : ''].filter(Boolean).join(' · '); row.append(a,badge); return row; }));
+    validatorData = data.validators; renderValidators();
   } catch { $('validator-summary').textContent='Validator data unavailable'; }
 }
-refresh(); refreshValidators(); setInterval(refresh, 15000); setInterval(refreshValidators, 60000);
+async function refreshHistory() {
+  try {
+    const response = await fetch('/api/history', {cache:'no-store'}); if (!response.ok) throw new Error();
+    const data = await response.json();
+    $('availability').textContent = data.availability == null ? '—' : `${data.availability.toFixed(1)}%`;
+    $('coverage').textContent = `${data.coverage.toFixed(1)}%`;
+    $('sample-count').textContent = `${data.successful} / ${data.samples}`;
+    $('history-status').textContent = data.lastObservedAt ? `Last observation: ${new Date(data.lastObservedAt).toLocaleString()}` : 'No observations yet.';
+    const points = data.points.filter(p => p.ok && Number.isFinite(p.throughput));
+    const max = Math.max(0.01,...points.map(p => p.throughput));
+    $('history-chart').replaceChildren(...points.map(p => {const col=document.createElement('div');col.className='column'; col.title=`${new Date(p.at).toLocaleString()} · ${p.throughput.toFixed(3)} TPS · ${p.latencyMs} ms`;const bar=document.createElement('div');bar.className='bar';bar.style.height=`${Math.max(3, p.throughput/max*100)}%`;col.append(bar);return col;}));
+  } catch { $('history-status').textContent='History is unavailable.'; }
+}
+refresh(); refreshValidators(); refreshHistory(); setInterval(refresh, 15000); setInterval(refreshValidators, 60000); setInterval(refreshHistory, 60000);

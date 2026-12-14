@@ -1,9 +1,9 @@
 # GenLayer Network Monitor
 
-A live Bradbury testnet dashboard. It reads chain ID 4221 and the most recent 20 blocks from the GenLayer Chain RPC, and reads active, joined, quarantined and banned validator sets from the staking contract using the official GenLayer SDK. Deploy on Vercel with this directory as the project root.
+A live Bradbury testnet dashboard. It reads chain ID 4221 and the latest 20 blocks from the GenLayer Chain RPC, and reads active, joined, quarantined and banned validator sets using the official GenLayer SDK. Search filters validator addresses and statuses.
 
-Throughput is the number of transactions in all but the first block, divided by the time between the first and last blocks. Latency measures parallel chain ID and head requests, not transaction finality. The joined registry is append-only; validator status sets can overlap. Block history is a rolling 20-block sample, not a persistent historical dataset.
+Every 15 minutes a GitHub Actions workflow records an independent RPC observation on the `monitor-data` branch, retaining 90 days. The dashboard displays 24-hour sampled RPC availability (successful checks divided by recorded checks), sample count and coverage (observed 15-minute slots divided by 96). Missing or delayed jobs are unknown, not failures, so this is not network-wide uptime or a continuous availability guarantee. The chart displays measured throughput from successful samples. Historical records begin when the monitor starts, not before. GitHub Actions schedules can be delayed or skipped.
 
-Historical uptime is not implemented. RPC failure is not proof of network-wide downtime. Data can be unavailable independently for the chain and staking views. No private key or wallet connection is needed for these read-only measurements.
+Throughput is the number of transactions in all but the first of 20 blocks divided by elapsed block time. Latency measures parallel chain ID and head requests, not transaction finality. The joined validator registry is append-only; status sets can overlap. No private key or wallet connection is needed for monitoring.
 
-Run `npm ci` and `npm test` for deterministic collector tests. A Vercel-compatible development server is needed to serve the API locally. Sources: https://docs.genlayer.com/developers/networks and https://docs.genlayer.com/api-references/genlayer-js/staking
+Run `npm ci` and `npm test`. Deploy on Vercel with this directory as the project root. Sources: https://docs.genlayer.com/developers/networks and https://docs.genlayer.com/api-references/genlayer-js/staking
