@@ -1,7 +1,7 @@
 import { createClient } from 'genlayer-js';
 import { testnetClarke } from 'genlayer-js/chains';
 
-const identityUrl = 'https://raw.githubusercontent.com/sinascorpion/genlayer-network-monitor/monitor-data/identities.json';
+const identityUrl = 'https://raw.githubusercontent.com/hosseinkhan830/genlayer-network-observations/main/identities.json';
 export async function collectValidators(client = createClient({ chain: testnetClarke }), fetcher = fetch) {
   const [active, joined, quarantined, banned] = await Promise.all([client.getActiveValidators(), client.getJoinedValidators(), client.getQuarantinedValidators(), client.getBannedValidators()]);
   let identities = {};

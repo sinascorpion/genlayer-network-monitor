@@ -1,11 +1,11 @@
-const source = 'https://raw.githubusercontent.com/sinascorpion/genlayer-network-monitor/refs/heads/monitor-data/history.json';
+const source = 'https://raw.githubusercontent.com/hosseinkhan830/genlayer-network-observations/refs/heads/main/history.json';
 export function summarize(data, now = Date.now(), days = 1) {
   if (!Array.isArray(data.samples)) throw new Error('Invalid history');
   const start = now - days * 24 * 3600000;
   const points = data.samples.filter(p => Number.isFinite(Date.parse(p.at)) && Date.parse(p.at) >= start && Date.parse(p.at) <= now && typeof p.ok === 'boolean');
   const successes = points.filter(p => p.ok).length;
-  const slots = new Set(points.map(p => Math.floor(Date.parse(p.at) / (15 * 60000))));
-  return { samples: points.length, successful: successes, availability: points.length ? successes / points.length * 100 : null, coverage: Math.min(100, slots.size / (96 * days) * 100), points: points.filter((_, i) => i % Math.max(1, Math.ceil(points.length / 192)) === 0) };
+  const slots = new Set(points.map(p => Math.floor(Date.parse(p.at) / (60 * 60000))));
+  return { samples: points.length, successful: successes, availability: points.length ? successes / points.length * 100 : null, coverage: Math.min(100, slots.size / (24 * days) * 100), points: points.filter((_, i) => i % Math.max(1, Math.ceil(points.length / 192)) === 0) };
 }
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
