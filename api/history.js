@@ -1,4 +1,4 @@
-const source = 'https://raw.githubusercontent.com/hosseinkhan830/genlayer-network-observations/refs/heads/main/history.json';
+const source = process.env.OBSERVATION_DATA_URL ? `${process.env.OBSERVATION_DATA_URL.replace(/\/$/, '')}/history.json` : '';
 export function summarize(data, now = Date.now(), days = 1) {
   if (!Array.isArray(data.samples)) throw new Error('Invalid history');
   const start = now - days * 24 * 3600000;
